@@ -7,7 +7,7 @@ ruby file: '.tool-versions'
 gem 'rails', '~> 8.1'
 
 # Use Puma as the app server
-gem 'puma', '~> 8.1'
+gem 'puma', '~> 8.2'
 # Asset pipeline - Propshaft is simpler and supports modern CSS
 gem 'propshaft'
 # Transpile app-like JavaScript. Read more: https://github.com/rails/webpacker
@@ -92,4 +92,4 @@ gem 'tzinfo-data', platforms: %i[windows jruby]
 gem 'jsbundling-rails', '~> 1.0'
 
 # Push notifications
-gem 'onesignal', '~> 5.18'
+gem 'onesignal', '~> 5.20'
