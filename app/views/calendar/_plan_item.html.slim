@@ -2,7 +2,8 @@
 
 - # target_user が渡されない場合のフォールバック（通常は渡されるはず）
 - target_user ||= current_user
-- participant_record = plan.plan_participants.find_by(user: target_user)
+- participant_records = plan.plan_participants.to_a.index_by(&:user_id)
+- participant_record = participant_records[target_user.id]
 
 .bg-blue-50.border-l-4.border-blue-400.p-3.rounded-r-lg
   .flex.items-start.justify-between
@@ -26,7 +27,7 @@
       - if plan.participants.any?
         .mt-2.flex.flex-wrap.gap-1
           - plan.participants.each do |participant|
-            - status = plan.plan_participants.find_by(user: participant).status
+            - status = participant_records[participant.id].status
             span.text-xs.px-2.py-0.5.rounded-full[class="#{status == 'joined' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'}"]
               = participant.login_id
               - if status == 'declined'

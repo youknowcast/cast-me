@@ -125,6 +125,37 @@ RSpec.describe 'Calendars', type: :request do
     end
   end
 
+  describe 'family daily view participant sections' do
+    let(:pending_user) { create(:user, family: family) }
+    let(:declined_user) { create(:user, family: family) }
+
+    before do
+      plan = create(:plan, family: family, date: date, title: 'Participant Plan')
+      create(:plan_participant, plan: plan, user: user, status: :joined)
+      create(:plan_participant, plan: plan, user: other_user, status: :joined)
+      create(:plan_participant, plan: plan, user: pending_user, status: :pending)
+      create(:plan_participant, plan: plan, user: declined_user, status: :declined)
+      get calendar_daily_view_path, params: { date: date, scope: 'family' }
+    end
+
+    it 'shows the plan in active members sections but not in the declined member section', :aggregate_failures do
+      sections = response.parsed_body.css('div.mb-8')
+      section_for = ->(member) { sections.find { |s| s.at_css('h3').text.include?(member.login_id) } }
+
+      expect(section_for.call(user).text).to include('Participant Plan')
+      expect(section_for.call(other_user).text).to include('Participant Plan')
+      expect(section_for.call(pending_user).text).to include('Participant Plan')
+      expect(section_for.call(declined_user).text).not_to include('Participant Plan')
+    end
+
+    it 'labels declined and pending participants in the plan badges' do
+      normalized_texts = response.parsed_body.css('span').map { |span| span.text.gsub(/\s+/, '') }
+
+      expect(normalized_texts).to include("#{declined_user.login_id}(辞退)")
+      expect(normalized_texts).to include("#{pending_user.login_id}(?)")
+    end
+  end
+
   describe 'meals in daily view' do
     let(:family) { create(:family) }
     let(:me) { create(:user, family: family) }
